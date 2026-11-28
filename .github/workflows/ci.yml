@@ -70,3 +70,21 @@ jobs:
             | tar -xz -C "${RUNNER_TEMP}" gitleaks
       - name: escanear el historial
         run: '"${RUNNER_TEMP}/gitleaks" detect --redact --verbose --no-banner --source .'
+
+  changelog:
+    name: changelog
+    # Las actualizaciones de dependencias no tocan el CHANGELOG: el guard es para
+    # los cambios que sí se publican.
+    if: github.event_name == 'pull_request' && github.actor != 'dependabot[bot]'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: fragmentos
+        run: tools/changelog.sh check
+      - name: documentación
+        run: |
+          git fetch --no-tags origin "${{ github.base_ref }}"
+          tools/changelog.sh guard "origin/${{ github.base_ref }}"
+
