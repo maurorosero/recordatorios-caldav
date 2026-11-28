@@ -14,6 +14,7 @@ from datetime import datetime, timedelta
 import aiohttp
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import CALLBACK_TYPE, HomeAssistant, callback
+from homeassistant.exceptions import ConfigEntryNotReady
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.event import async_track_point_in_time, async_track_time_interval
 from homeassistant.helpers.storage import Store
@@ -28,7 +29,15 @@ _LOGGER = logging.getLogger(__name__)
 PLATFORMS = ["sensor"]
 
 
+DATOS = ("url", "username", "password", "calendar")
+
+
 async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
+    # Si el almacén cifra config_entries y todavía no descifró, la entrada trae
+    # el sobre en vez de los datos: se reintenta, no se falla.
+    faltan = [clave for clave in DATOS if clave not in entry.data]
+    if faltan:
+        raise ConfigEntryNotReady(f"la entrada todavía no trae {', '.join(faltan)}")
     runtime = Recordatorios(hass, entry)
     await runtime.async_iniciar()
     hass.data.setdefault(DOMAIN, {})[entry.entry_id] = runtime

@@ -1,6 +1,7 @@
 {
   "domain": "recordatorios_caldav",
   "name": "Recordatorios CalDAV",
+  "after_dependencies": ["safe_store"],
   "codeowners": ["@maurorosero"],
   "config_flow": true,
   "documentation": "https://github.com/maurorosero/recordatorios-caldav",
