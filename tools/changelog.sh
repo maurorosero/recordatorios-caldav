@@ -52,8 +52,16 @@ case "$cmd" in
     base="${2:?falta la rama base}"
     fallo=0
 
-    if [ "${base}" = "main" ] && git diff --quiet "origin/${base}...HEAD" -- CHANGELOG.md; then
-      echo "docs: CHANGELOG.md no cambió respecto de ${base}" >&2
+    # A main solo llega lo que se publica: si la versión cambia, la sección del
+    # CHANGELOG tiene que venir con el cambio. Un PR de mantenimiento (dependencias,
+    # refactor) no cambia la versión y no se le exige changelog.
+    version_base="$(git show "origin/${base}:custom_components/recordatorios_caldav/manifest.json" 2>/dev/null \
+      | grep -o '"version": "[^"]*"' | cut -d'"' -f4)"
+    version_rama="$(grep -o '"version": "[^"]*"' \
+      custom_components/recordatorios_caldav/manifest.json | cut -d'"' -f4)"
+    if [ "${base}" = "main" ] && [ "${version_base}" != "${version_rama}" ] \
+       && git diff --quiet "origin/${base}...HEAD" -- CHANGELOG.md; then
+      echo "docs: la versión pasa de ${version_base} a ${version_rama} y CHANGELOG.md no cambió" >&2
       fallo=1
     fi
 
