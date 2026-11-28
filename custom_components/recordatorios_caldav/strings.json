@@ -1,0 +1,22 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Calendario de recordatorios",
+        "description": "URL del Nextcloud, usuario, contraseña y el nombre de la lista de tareas.",
+        "data": {
+          "url": "URL",
+          "username": "Usuario",
+          "password": "Contraseña",
+          "calendar": "Lista de tareas"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "No pude leer el calendario con esos datos."
+    },
+    "abort": {
+      "already_configured": "Ese calendario ya está configurado."
+    }
+  }
+}

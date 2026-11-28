@@ -1,0 +1,12 @@
+{
+  "domain": "recordatorios_caldav",
+  "name": "Recordatorios CalDAV",
+  "version": "0.1.10",
+  "documentation": "https://github.com/maurorosero/recordatorios-caldav",
+  "issue_tracker": "https://github.com/maurorosero/recordatorios-caldav/issues",
+  "codeowners": ["@maurorosero"],
+  "config_flow": true,
+  "integration_type": "service",
+  "iot_class": "cloud_polling",
+  "requirements": []
+}

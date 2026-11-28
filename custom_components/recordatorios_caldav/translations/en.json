@@ -1,0 +1,22 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Reminder calendar",
+        "description": "Nextcloud URL, user, password and the task list name.",
+        "data": {
+          "url": "URL",
+          "username": "Username",
+          "password": "Password",
+          "calendar": "Task list"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Could not read the calendar with those credentials."
+    },
+    "abort": {
+      "already_configured": "That calendar is already configured."
+    }
+  }
+}

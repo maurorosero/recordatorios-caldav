@@ -1,0 +1,72 @@
+# SPDX-License-Identifier: MIT
+# Una integración de Home Assistant no compila: lo que se valida es que cumpla
+# el contrato de HA (hassfest), que sea instalable por HACS y que la lógica de
+# fechas pase sus pruebas.
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  calidad:
+    name: calidad
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: dependencias
+        run: pip install -r requirements_test.txt
+      - name: ruff
+        run: |
+          ruff check custom_components tests
+          ruff format --check custom_components tests
+      - name: pytest
+        run: python -m pytest -q tests
+      - name: cabecera SPDX
+        run: bash tools/hooks/spdx.sh
+      - name: assets y traducciones
+        run: python tools/check_assets.py
+
+  hassfest:
+    name: hassfest
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: home-assistant/actions/hassfest@master
+
+  marketplace:
+    name: marketplace
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hacs/action@main
+        with:
+          category: integration
+          ignore: brands
+
+  secretos:
+    name: secretos
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: instalar gitleaks
+        run: |
+          VER=8.24.3
+          curl -sSL "https://github.com/gitleaks/gitleaks/releases/download/v${VER}/gitleaks_${VER}_linux_x64.tar.gz" \
+            | tar -xz -C "${RUNNER_TEMP}" gitleaks
+      - name: escanear el historial
+        run: '"${RUNNER_TEMP}/gitleaks" detect --redact --verbose --no-banner --source .'
