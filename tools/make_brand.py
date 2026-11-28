@@ -71,7 +71,7 @@ def dibujar(lado: int) -> bytes:
 def main() -> int:
     destino = Path(__file__).resolve().parents[1] / "custom_components" / "recordatorios_caldav" / "brand"
     destino.mkdir(parents=True, exist_ok=True)
-    for nombre, lado in (("icon.png", 256), ("logo.png", 512)):
+    for nombre, lado in (("icon.png", 256), ("logo.png", 256)):
         (destino / nombre).write_bytes(dibujar(lado))
         print(f"{nombre}: {lado}x{lado}")
     return 0
