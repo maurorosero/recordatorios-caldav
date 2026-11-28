@@ -2,8 +2,8 @@
 # Las actualizaciones de dependencias van contra `devs`, igual que el resto del
 # trabajo: main solo recibe lo que ya pasó por la rama de integración.
 #
-# Excepción que no se puede configurar: los avisos de seguridad (security updates)
-# siempre abren el PR contra la rama por defecto del repositorio.
+# Los avisos de seguridad (security updates) no aceptan target-branch: siempre
+# abren el PR contra la rama por defecto, y por eso la del repositorio es `devs`.
 version: 2
 updates:
   - package-ecosystem: pip
